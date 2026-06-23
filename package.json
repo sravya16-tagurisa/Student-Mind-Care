@@ -1,0 +1,354 @@
+# Installation Guide
+
+## System Requirements
+
+- **Python**: 3.8 or higher
+- **Node.js**: 16 or higher
+- **Package Manager**: pip (Python) and pnpm/npm (Node.js)
+- **RAM**: Minimum 4GB
+- **Disk Space**: 500MB for dependencies
+
+## Pre-Installation Checks
+
+```bash
+# Check Python version
+python3 --version
+# Should show: Python 3.8.x or higher
+
+# Check pip
+pip3 --version
+
+# Check Node.js
+node --version
+# Should show: v16.x.x or higher
+
+# Check pnpm (or npm)
+pnpm --version
+```
+
+## Installation Steps
+
+### 1. Clone/Download Project
+
+```bash
+cd /your/workspace
+# If you have the zip file, extract it
+# Or copy the Student-Stress-Prediction folder
+```
+
+### 2. Install Python Dependencies
+
+```bash
+cd Student-Stress-Prediction
+pip3 install -r requirements.txt
+```
+
+**Expected packages:**
+- flask==3.0.0
+- flask-cors==4.0.0
+- pandas==2.1.4
+- numpy==1.26.2
+- scikit-learn==1.3.2
+- xgboost==2.0.3
+- shap==0.44.0
+- matplotlib==3.8.2
+- seaborn==0.13.0
+- joblib==1.3.2
+
+### 3. Train ML Models
+
+This step is **CRITICAL** - models must be trained before running the backend.
+
+```bash
+cd src
+python3 model_training.py
+```
+
+**Expected Output:**
+```
+Dataset loaded successfully: (100, 10)
+Training set: (80, 11)
+Test set: (20, 11)
+Class distribution: [30 40 30]
+
+==================================================
+Starting Model Training Pipeline
+==================================================
+
+Training logistic_regression...
+logistic_regression training completed!
+
+logistic_regression Results:
+Accuracy: 0.8500
+Precision: 0.8523
+Recall: 0.8500
+F1-Score: 0.8490
+
+Training random_forest...
+random_forest training completed!
+
+random_forest Results:
+Accuracy: 0.9000
+Precision: 0.9015
+Recall: 0.9000
+F1-Score: 0.8995
+
+Training xgboost...
+xgboost training completed!
+
+xgboost Results:
+Accuracy: 0.9500
+Precision: 0.9512
+Recall: 0.9500
+F1-Score: 0.9501
+
+==================================================
+Best Model: xgboost
+Best Accuracy: 0.9500
+==================================================
+
+Saved logistic_regression to ../models/logistic_regression.pkl
+Saved random_forest to ../models/random_forest.pkl
+Saved xgboost to ../models/xgboost.pkl
+Saved training results to ../models/training_results.pkl
+Preprocessor saved successfully!
+
+Model training pipeline completed successfully!
+```
+
+**Verify Models Created:**
+```bash
+cd ../models
+ls -la
+```
+
+Should see:
+- logistic_regression.pkl
+- random_forest.pkl
+- xgboost.pkl
+- scaler.pkl
+- label_encoder.pkl
+- training_results.pkl
+
+### 4. Install Frontend Dependencies
+
+```bash
+cd ../frontend
+pnpm install
+# OR if you don't have pnpm:
+# npm install
+```
+
+### 5. Verify Installation
+
+Check that all components are ready:
+
+```bash
+cd ..
+tree -L 2
+```
+
+Expected structure:
+```
+Student-Stress-Prediction/
+├── data/
+│   └── sample_dataset.csv
+├── src/
+│   ├── data_preprocessing.py
+│   ├── model_training.py
+│   └── explainable_ai.py
+├── backend/
+│   └── app.py
+├── frontend/
+│   ├── src/
+│   ├── package.json
+│   └── node_modules/
+├── models/
+│   ├── logistic_regression.pkl
+│   ├── random_forest.pkl
+│   ├── xgboost.pkl
+│   ├── scaler.pkl
+│   └── label_encoder.pkl
+└── requirements.txt
+```
+
+## Running the Application
+
+### Method 1: Automated Script
+
+```bash
+./run.sh
+```
+
+### Method 2: Manual Start
+
+**Terminal 1 - Backend:**
+```bash
+cd backend
+python3 app.py
+```
+
+Wait for:
+```
+Loading models...
+Models and preprocessors loaded successfully!
+Starting Flask server...
+ * Running on http://0.0.0.0:5000
+```
+
+**Terminal 2 - Frontend:**
+```bash
+cd frontend
+pnpm dev
+```
+
+Wait for:
+```
+  VITE v5.0.8  ready in 500 ms
+
+  ➜  Local:   http://localhost:3000/
+```
+
+## Testing the Installation
+
+### 1. Test Backend API
+
+```bash
+curl http://localhost:5000/api/health
+```
+
+Expected response:
+```json
+{"status":"healthy","message":"API is running"}
+```
+
+### 2. Test Prediction
+
+```bash
+curl -X POST http://localhost:5000/api/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sleep_hours": 5,
+    "study_hours": 9,
+    "academic_pressure": 5,
+    "social_pressure": 4,
+    "financial_stress": 4,
+    "attendance_percentage": 70,
+    "assignment_score": 60,
+    "extracurricular_hours": 0,
+    "model": "xgboost"
+  }'
+```
+
+### 3. Test Frontend
+
+Open browser and navigate to:
+```
+http://localhost:3000
+```
+
+You should see the application dashboard.
+
+## Common Installation Issues
+
+### Issue 1: Python module not found
+
+**Error:**
+```
+ModuleNotFoundError: No module named 'pandas'
+```
+
+**Solution:**
+```bash
+pip3 install pandas
+# Or reinstall all:
+pip3 install -r requirements.txt
+```
+
+### Issue 2: Models not found
+
+**Error:**
+```
+FileNotFoundError: [Errno 2] No such file or directory: '../models/xgboost.pkl'
+```
+
+**Solution:**
+```bash
+cd src
+python3 model_training.py
+```
+
+### Issue 3: Port already in use
+
+**Error:**
+```
+OSError: [Errno 48] Address already in use
+```
+
+**Solution:**
+```bash
+# For backend (port 5000)
+lsof -ti:5000 | xargs kill -9
+
+# For frontend (port 3000)
+lsof -ti:3000 | xargs kill -9
+```
+
+### Issue 4: CORS errors in browser
+
+**Error:**
+```
+Access to XMLHttpRequest blocked by CORS policy
+```
+
+**Solution:**
+- Ensure flask-cors is installed
+- Check that backend is running
+- Verify proxy configuration in frontend/vite.config.ts
+
+### Issue 5: Node modules error
+
+**Error:**
+```
+Error: Cannot find module 'react'
+```
+
+**Solution:**
+```bash
+cd frontend
+rm -rf node_modules package-lock.json
+pnpm install
+```
+
+## Uninstallation
+
+```bash
+# Remove Python packages
+pip3 uninstall -y -r requirements.txt
+
+# Remove frontend dependencies
+cd frontend
+rm -rf node_modules
+
+# Remove trained models
+cd ..
+rm -rf models/*.pkl
+```
+
+## Next Steps
+
+After successful installation:
+
+1. Read [QUICKSTART.md](QUICKSTART.md) for usage guide
+2. Review [README.md](README.md) for project details
+3. Prepare demo scenarios for presentation
+4. Test all features before VIVA
+
+## Support
+
+For installation issues:
+1. Check Python and Node.js versions
+2. Verify all dependencies installed
+3. Ensure models are trained
+4. Check port availability
+5. Review error messages carefully

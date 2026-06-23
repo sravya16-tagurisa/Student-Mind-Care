@@ -1,0 +1,216 @@
+import { useState } from "react";
+import { Smile, Frown, Meh, Angry, Laugh, Calendar, TrendingUp } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
+
+const moods = [
+  { emoji: "😊", label: "Great", value: 5, icon: Laugh, color: "green" },
+  { emoji: "🙂", label: "Good", value: 4, icon: Smile, color: "blue" },
+  { emoji: "😐", label: "Okay", value: 3, icon: Meh, color: "yellow" },
+  { emoji: "😔", label: "Low", value: 2, icon: Frown, color: "orange" },
+  { emoji: "😢", label: "Very Low", value: 1, icon: Angry, color: "red" },
+];
+
+// Sample data for the chart
+const generateMockData = () => {
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  return days.map((day) => ({
+    day,
+    mood: Math.floor(Math.random() * 3) + 2, // Random mood between 2-5
+  }));
+};
+
+export default function MoodTracking() {
+  const [selectedMood, setSelectedMood] = useState<number | null>(null);
+  const [note, setNote] = useState("");
+  const [moodHistory, setMoodHistory] = useState(generateMockData());
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedMood !== null) {
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+      // Reset form
+      setSelectedMood(null);
+      setNote("");
+    }
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* Header */}
+      <div className="text-center mb-12">
+        <div className="inline-flex items-center gap-2 bg-purple-100 text-purple-700 px-4 py-2 rounded-full mb-6">
+          <TrendingUp className="w-4 h-4" />
+          <span className="text-sm font-medium">Track Your Emotional Journey</span>
+        </div>
+        <h1 className="text-4xl font-bold text-gray-900 mb-4">Mood Tracking</h1>
+        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          Log your daily mood to identify patterns and understand what affects your mental well-being.
+        </p>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-8 mb-12">
+        {/* Mood Entry Form */}
+        <div className="bg-white rounded-2xl shadow-lg p-8">
+          <h2 className="text-2xl font-semibold text-gray-900 mb-6">How are you feeling today?</h2>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Mood Selection */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-4">Select your mood</label>
+              <div className="grid grid-cols-5 gap-3">
+                {moods.map((mood) => (
+                  <button
+                    key={mood.value}
+                    type="button"
+                    onClick={() => setSelectedMood(mood.value)}
+                    className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                      selectedMood === mood.value
+                        ? `border-${mood.color}-500 bg-${mood.color}-50 shadow-lg`
+                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                    }`}
+                  >
+                    <span className="text-3xl">{mood.emoji}</span>
+                    <span className="text-xs font-medium text-gray-700">{mood.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Date */}
+            <div>
+              <label htmlFor="date" className="block text-sm font-medium text-gray-700 mb-2">
+                Date
+              </label>
+              <div className="relative">
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  id="date"
+                  type="date"
+                  defaultValue={new Date().toISOString().split("T")[0]}
+                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Notes */}
+            <div>
+              <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-2">
+                What's on your mind? (Optional)
+              </label>
+              <textarea
+                id="notes"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={4}
+                placeholder="Share your thoughts, feelings, or what influenced your mood today..."
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none resize-none"
+              />
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={selectedMood === null}
+              className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Save Mood Entry
+            </button>
+
+            {/* Success Message */}
+            {showSuccess && (
+              <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">
+                ✓ Mood logged successfully!
+              </div>
+            )}
+          </form>
+        </div>
+
+        {/* Mood Insights */}
+        <div className="space-y-6">
+          {/* Weekly Overview */}
+          <div className="bg-white rounded-2xl shadow-lg p-8">
+            <h3 className="text-xl font-semibold text-gray-900 mb-6">Your Week at a Glance</h3>
+            <ResponsiveContainer width="100%" height={250}>
+              <AreaChart data={moodHistory}>
+                <defs>
+                  <linearGradient id="colorMood" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#9333ea" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#9333ea" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis dataKey="day" stroke="#6b7280" />
+                <YAxis domain={[0, 5]} stroke="#6b7280" />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#fff",
+                    border: "1px solid #e5e7eb",
+                    borderRadius: "8px",
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="mood"
+                  stroke="#9333ea"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#colorMood)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Quick Stats */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 text-white">
+              <div className="text-3xl font-bold mb-1">7</div>
+              <div className="text-sm text-purple-100">Days Tracked</div>
+            </div>
+            <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl p-6 text-white">
+              <div className="text-3xl font-bold mb-1">🙂</div>
+              <div className="text-sm text-pink-100">Most Common Mood</div>
+            </div>
+          </div>
+
+          {/* Insights */}
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
+            <h4 className="font-semibold text-blue-900 mb-2">💡 Insight</h4>
+            <p className="text-blue-800 text-sm">
+              Your mood has been relatively stable this week. Keep up the good work with your self-care routines!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Tips Section */}
+      <div className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-2xl p-8">
+        <h3 className="text-2xl font-semibold text-gray-900 mb-4">Why Track Your Mood?</h3>
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="bg-white rounded-lg p-4">
+            <div className="text-2xl mb-2">📊</div>
+            <h4 className="font-semibold text-gray-900 mb-1">Identify Patterns</h4>
+            <p className="text-sm text-gray-600">
+              Discover what triggers affect your mood and when you feel your best.
+            </p>
+          </div>
+          <div className="bg-white rounded-lg p-4">
+            <div className="text-2xl mb-2">🎯</div>
+            <h4 className="font-semibold text-gray-900 mb-1">Track Progress</h4>
+            <p className="text-sm text-gray-600">
+              See how your mental health improves over time with consistent tracking.
+            </p>
+          </div>
+          <div className="bg-white rounded-lg p-4">
+            <div className="text-2xl mb-2">💬</div>
+            <h4 className="font-semibold text-gray-900 mb-1">Better Communication</h4>
+            <p className="text-sm text-gray-600">
+              Share accurate information with counselors to get better support.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

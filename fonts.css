@@ -1,0 +1,227 @@
+import { Brain, Heart, Users, Lightbulb, Shield, BookOpen } from "lucide-react";
+
+const mentalHealthInfo = [
+  {
+    title: "What is Mental Health?",
+    content:
+      "Mental health includes our emotional, psychological, and social well-being. It affects how we think, feel, and act. It also helps determine how we handle stress, relate to others, and make choices.",
+    icon: Brain,
+    color: "purple",
+  },
+  {
+    title: "Why It Matters",
+    content:
+      "Good mental health is essential for overall health and well-being. It enables you to cope with life's stresses, work productively, realize your potential, and contribute to your community.",
+    icon: Heart,
+    color: "pink",
+  },
+  {
+    title: "Common Challenges",
+    content:
+      "Students often face anxiety, depression, stress, loneliness, and academic pressure. These are normal experiences, and recognizing them is the first step toward getting help.",
+    icon: Shield,
+    color: "blue",
+  },
+];
+
+const selfCareStrategies = [
+  {
+    category: "Physical Self-Care",
+    strategies: [
+      "Get 7-9 hours of sleep each night",
+      "Exercise regularly (even 20 minutes helps)",
+      "Eat nutritious, balanced meals",
+      "Stay hydrated throughout the day",
+      "Limit caffeine and alcohol",
+    ],
+    icon: "💪",
+  },
+  {
+    category: "Emotional Self-Care",
+    strategies: [
+      "Keep a journal to express feelings",
+      "Practice self-compassion and positive self-talk",
+      "Allow yourself to feel emotions without judgment",
+      "Set healthy boundaries with others",
+      "Engage in activities that bring you joy",
+    ],
+    icon: "❤️",
+  },
+  {
+    category: "Social Self-Care",
+    strategies: [
+      "Connect with friends and family regularly",
+      "Join clubs or groups with shared interests",
+      "Reach out when you need support",
+      "Practice active listening in conversations",
+      "Spend quality time with loved ones",
+    ],
+    icon: "👥",
+  },
+  {
+    category: "Mental Self-Care",
+    strategies: [
+      "Practice mindfulness or meditation",
+      "Take breaks from screens and social media",
+      "Learn something new or pursue a hobby",
+      "Read books or listen to podcasts",
+      "Challenge negative thought patterns",
+    ],
+    icon: "🧠",
+  },
+];
+
+const warningSign = [
+  "Persistent sadness or feeling down",
+  "Excessive worrying or fear",
+  "Extreme mood changes",
+  "Withdrawal from friends and activities",
+  "Significant changes in eating or sleeping patterns",
+  "Difficulty concentrating or completing tasks",
+  "Inability to cope with daily problems",
+  "Thoughts of self-harm or suicide",
+];
+
+export default function AboutMentalHealth() {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* Header */}
+      <div className="text-center mb-12">
+        <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full mb-6">
+          <Brain className="w-4 h-4" />
+          <span className="text-sm font-medium">Mental Health Education</span>
+        </div>
+        <h1 className="text-4xl font-bold text-gray-900 mb-4">Understanding Mental Health</h1>
+        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          Knowledge is power. Learn about mental health, recognize the signs, and discover strategies for well-being.
+        </p>
+      </div>
+
+      {/* Main Info Cards */}
+      <div className="grid md:grid-cols-3 gap-8 mb-16">
+        {mentalHealthInfo.map((info, index) => {
+          const Icon = info.icon;
+          return (
+            <div
+              key={index}
+              className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow"
+            >
+              <div
+                className={`w-14 h-14 bg-${info.color}-100 rounded-lg flex items-center justify-center mb-4`}
+              >
+                <Icon className={`w-7 h-7 text-${info.color}-600`} />
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-3">{info.title}</h3>
+              <p className="text-gray-600">{info.content}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Self-Care Strategies */}
+      <div className="mb-16">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl font-bold text-gray-900 mb-3">Self-Care Strategies</h2>
+          <p className="text-gray-600 max-w-2xl mx-auto">
+            Taking care of yourself is not selfish—it's essential. Here are practical strategies you can implement
+            today.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-8">
+          {selfCareStrategies.map((category, index) => (
+            <div key={index} className="bg-white rounded-xl p-6 shadow-md">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="text-3xl">{category.icon}</span>
+                <h3 className="text-xl font-semibold text-gray-900">{category.category}</h3>
+              </div>
+              <ul className="space-y-2">
+                {category.strategies.map((strategy, idx) => (
+                  <li key={idx} className="flex items-start gap-3">
+                    <div className="w-1.5 h-1.5 bg-purple-600 rounded-full mt-2 flex-shrink-0" />
+                    <span className="text-gray-700">{strategy}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Warning Signs */}
+      <div className="bg-gradient-to-r from-red-50 to-orange-50 rounded-2xl p-8 mb-16 border-2 border-red-100">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Shield className="w-8 h-8 text-red-600" />
+            </div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-3">Warning Signs to Watch For</h2>
+            <p className="text-gray-700">
+              If you or someone you know experiences these symptoms, it may be time to seek professional help.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            {warningSign.map((sign, index) => (
+              <div key={index} className="flex items-start gap-3 bg-white rounded-lg p-4">
+                <div className="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-red-600 text-xs font-bold">!</span>
+                </div>
+                <span className="text-gray-700">{sign}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Resources Section */}
+      <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-8 text-white">
+        <div className="text-center max-w-3xl mx-auto">
+          <BookOpen className="w-12 h-12 mx-auto mb-4" />
+          <h2 className="text-3xl font-bold mb-4">Additional Resources</h2>
+          <p className="mb-6">
+            Explore these trusted resources to learn more about mental health and find support.
+          </p>
+          <div className="grid md:grid-cols-2 gap-4 text-left">
+            <a
+              href="https://www.nimh.nih.gov"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white/20 backdrop-blur-sm rounded-lg p-4 hover:bg-white/30 transition-colors"
+            >
+              <h4 className="font-semibold mb-1">National Institute of Mental Health</h4>
+              <p className="text-sm text-purple-100">Research-based mental health information</p>
+            </a>
+            <a
+              href="https://www.mentalhealth.gov"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white/20 backdrop-blur-sm rounded-lg p-4 hover:bg-white/30 transition-colors"
+            >
+              <h4 className="font-semibold mb-1">MentalHealth.gov</h4>
+              <p className="text-sm text-purple-100">Government mental health resources</p>
+            </a>
+            <a
+              href="https://www.nami.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white/20 backdrop-blur-sm rounded-lg p-4 hover:bg-white/30 transition-colors"
+            >
+              <h4 className="font-semibold mb-1">NAMI (National Alliance on Mental Illness)</h4>
+              <p className="text-sm text-purple-100">Support and education programs</p>
+            </a>
+            <a
+              href="https://www.crisistextline.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white/20 backdrop-blur-sm rounded-lg p-4 hover:bg-white/30 transition-colors"
+            >
+              <h4 className="font-semibold mb-1">Crisis Text Line</h4>
+              <p className="text-sm text-purple-100">Text HOME to 741741 for free 24/7 support</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

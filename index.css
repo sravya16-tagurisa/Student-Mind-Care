@@ -1,0 +1,202 @@
+import { Link } from "react-router";
+import { Heart, Brain, TrendingUp, ClipboardList, Sparkles, ArrowRight } from "lucide-react";
+import { ImageWithFallback } from "./figma/ImageWithFallback";
+import { useEffect, useState } from "react";
+
+const quotes = [
+  { text: "Your mental health is a priority, not a luxury.", author: "Unknown" },
+  { text: "It's okay to not be okay. What's important is that you reach out.", author: "Unknown" },
+  { text: "Healing is not linear. Be patient with yourself.", author: "Unknown" },
+  { text: "You are stronger than you think, braver than you believe.", author: "A.A. Milne" },
+  { text: "Taking care of your mental health is an act of self-love.", author: "Unknown" },
+];
+
+const mentalHealthTips = [
+  {
+    title: "Practice Mindfulness",
+    description: "Take 5 minutes daily to focus on your breathing and be present in the moment.",
+    icon: "🧘",
+  },
+  {
+    title: "Stay Connected",
+    description: "Reach out to friends, family, or support groups. Connection is healing.",
+    icon: "💬",
+  },
+  {
+    title: "Regular Exercise",
+    description: "Physical activity releases endorphins and improves mood. Even a short walk helps!",
+    icon: "🏃",
+  },
+  {
+    title: "Sleep Well",
+    description: "Aim for 7-9 hours of quality sleep. Good sleep is essential for mental health.",
+    icon: "😴",
+  },
+  {
+    title: "Limit Screen Time",
+    description: "Take breaks from social media and digital devices to reduce stress and anxiety.",
+    icon: "📱",
+  },
+  {
+    title: "Seek Professional Help",
+    description: "Don't hesitate to talk to a counselor or therapist when you need support.",
+    icon: "🩺",
+  },
+];
+
+export default function Home() {
+  const [currentQuote, setCurrentQuote] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentQuote((prev) => (prev + 1) % quotes.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* Hero Section */}
+      <div className="text-center mb-16">
+        <div className="inline-flex items-center gap-2 bg-purple-100 text-purple-700 px-4 py-2 rounded-full mb-6">
+          <Sparkles className="w-4 h-4" />
+          <span className="text-sm font-medium">Your Mental Wellness Companion</span>
+        </div>
+        <h1 className="text-5xl font-bold text-gray-900 mb-4">
+          Welcome to{" "}
+          <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            Student Mind Care
+          </span>
+        </h1>
+        <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+          A safe space for students to monitor their mental health, access resources, and connect with support.
+          Your well-being matters, and we're here to help you thrive.
+        </p>
+
+        {/* Motivational Quote Carousel */}
+        <div className="bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-2xl p-8 max-w-3xl mx-auto shadow-lg">
+          <div className="min-h-[100px] flex flex-col justify-center">
+            <p className="text-xl italic mb-3">"{quotes[currentQuote].text}"</p>
+            <p className="text-purple-200">— {quotes[currentQuote].author}</p>
+          </div>
+          <div className="flex justify-center gap-2 mt-4">
+            {quotes.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentQuote(index)}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  index === currentQuote ? "bg-white w-6" : "bg-purple-300"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+        <Link
+          to="/mood-tracking"
+          className="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow border-2 border-transparent hover:border-purple-200"
+        >
+          <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+            <TrendingUp className="w-6 h-6 text-purple-600" />
+          </div>
+          <h3 className="font-semibold text-gray-900 mb-2">Track Your Mood</h3>
+          <p className="text-gray-600 text-sm mb-4">Monitor your daily emotions and identify patterns.</p>
+          <div className="flex items-center text-purple-600 font-medium">
+            <span className="text-sm">Get Started</span>
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </div>
+        </Link>
+
+        <Link
+          to="/stress-test"
+          className="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow border-2 border-transparent hover:border-pink-200"
+        >
+          <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-4">
+            <ClipboardList className="w-6 h-6 text-pink-600" />
+          </div>
+          <h3 className="font-semibold text-gray-900 mb-2">Take Stress Test</h3>
+          <p className="text-gray-600 text-sm mb-4">Assess your current stress levels and get insights.</p>
+          <div className="flex items-center text-pink-600 font-medium">
+            <span className="text-sm">Take Test</span>
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </div>
+        </Link>
+
+        <Link
+          to="/about"
+          className="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow border-2 border-transparent hover:border-blue-200"
+        >
+          <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+            <Brain className="w-6 h-6 text-blue-600" />
+          </div>
+          <h3 className="font-semibold text-gray-900 mb-2">Learn About Mental Health</h3>
+          <p className="text-gray-600 text-sm mb-4">Explore resources and tips for better mental health.</p>
+          <div className="flex items-center text-blue-600 font-medium">
+            <span className="text-sm">Learn More</span>
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </div>
+        </Link>
+
+        <Link
+          to="/contact"
+          className="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow border-2 border-transparent hover:border-green-200"
+        >
+          <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+            <Heart className="w-6 h-6 text-green-600" />
+          </div>
+          <h3 className="font-semibold text-gray-900 mb-2">Get Support</h3>
+          <p className="text-gray-600 text-sm mb-4">Connect with counselors and access help resources.</p>
+          <div className="flex items-center text-green-600 font-medium">
+            <span className="text-sm">Contact Us</span>
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </div>
+        </Link>
+      </div>
+
+      {/* Mental Health Tips */}
+      <div className="mb-16">
+        <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Daily Mental Health Tips</h2>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {mentalHealthTips.map((tip, index) => (
+            <div
+              key={index}
+              className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow"
+            >
+              <div className="text-4xl mb-4">{tip.icon}</div>
+              <h3 className="font-semibold text-gray-900 mb-2">{tip.title}</h3>
+              <p className="text-gray-600 text-sm">{tip.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Statistics Section */}
+      <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8 lg:p-12">
+        <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Why Mental Health Matters</h2>
+        <div className="grid md:grid-cols-3 gap-8">
+          <div className="text-center">
+            <div className="text-4xl font-bold text-purple-600 mb-2">1 in 5</div>
+            <p className="text-gray-700">Students experience mental health challenges</p>
+          </div>
+          <div className="text-center">
+            <div className="text-4xl font-bold text-pink-600 mb-2">75%</div>
+            <p className="text-gray-700">Of mental health conditions begin by age 24</p>
+          </div>
+          <div className="text-center">
+            <div className="text-4xl font-bold text-blue-600 mb-2">80%</div>
+            <p className="text-gray-700">Feel overwhelmed by academic responsibilities</p>
+          </div>
+        </div>
+        <div className="text-center mt-8">
+          <p className="text-gray-700 max-w-2xl mx-auto">
+            These statistics highlight the importance of prioritizing mental health. You're not alone, and seeking
+            help is a sign of strength.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

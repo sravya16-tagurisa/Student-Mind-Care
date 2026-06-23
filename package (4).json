@@ -1,0 +1,171 @@
+import React from 'react';
+import { AlertTriangle, AlertCircle, CheckCircle, TrendingUp, TrendingDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+
+interface ResultsDisplayProps {
+  result: {
+    stress_level: string;
+    risk_score: number;
+    probabilities: Record<string, number>;
+    top_factors: Array<{
+      feature: string;
+      value: number;
+      shap_value: number;
+      impact: string;
+    }>;
+    model_used: string;
+  };
+}
+
+const ResultsDisplay: React.FC<ResultsDisplayProps> = ({ result }) => {
+  const getStressColor = (level: string) => {
+    switch (level) {
+      case 'Low':
+        return 'text-green-600 bg-green-50 border-green-200';
+      case 'Medium':
+        return 'text-yellow-600 bg-yellow-50 border-yellow-200';
+      case 'High':
+        return 'text-red-600 bg-red-50 border-red-200';
+      default:
+        return 'text-gray-600 bg-gray-50 border-gray-200';
+    }
+  };
+
+  const getStressIcon = (level: string) => {
+    switch (level) {
+      case 'Low':
+        return <CheckCircle className="w-8 h-8" />;
+      case 'Medium':
+        return <AlertCircle className="w-8 h-8" />;
+      case 'High':
+        return <AlertTriangle className="w-8 h-8" />;
+      default:
+        return <AlertCircle className="w-8 h-8" />;
+    }
+  };
+
+  const getFeatureLabel = (feature: string) => {
+    const labels: Record<string, string> = {
+      sleep_hours: 'Sleep Hours',
+      study_hours: 'Study Hours',
+      academic_pressure: 'Academic Pressure',
+      social_pressure: 'Social Pressure',
+      financial_stress: 'Financial Stress',
+      attendance_percentage: 'Attendance',
+      assignment_score: 'Assignment Score',
+      extracurricular_hours: 'Extracurricular',
+      academic_load: 'Academic Load',
+      stress_indicator: 'Stress Indicator',
+      work_life_balance: 'Work-Life Balance'
+    };
+    return labels[feature] || feature;
+  };
+
+  const chartData = Object.entries(result.probabilities).map(([name, value]) => ({
+    name,
+    value: Math.round(value * 100)
+  }));
+
+  const COLORS = {
+    Low: '#10b981',
+    Medium: '#f59e0b',
+    High: '#ef4444'
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Stress Level Card */}
+      <div className={`p-6 border-2 rounded-lg ${getStressColor(result.stress_level)}`}>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            {getStressIcon(result.stress_level)}
+            <div>
+              <h3 className="text-lg font-semibold">Predicted Stress Level</h3>
+              <p className="text-2xl font-bold mt-1">{result.stress_level}</p>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="text-sm font-medium">Risk Score</p>
+            <p className="text-3xl font-bold">{result.risk_score}%</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Probability Distribution */}
+      <div className="bg-gray-50 p-4 rounded-lg">
+        <h4 className="text-sm font-semibold text-gray-700 mb-3">Probability Distribution</h4>
+        <ResponsiveContainer width="100%" height={200}>
+          <PieChart>
+            <Pie
+              data={chartData}
+              cx="50%"
+              cy="50%"
+              labelLine={false}
+              label={({ name, value }) => `${name}: ${value}%`}
+              outerRadius={80}
+              fill="#8884d8"
+              dataKey="value"
+            >
+              {chartData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={COLORS[entry.name as keyof typeof COLORS]} />
+              ))}
+            </Pie>
+            <Tooltip />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Top Influencing Factors (SHAP) */}
+      <div className="bg-gray-50 p-4 rounded-lg">
+        <h4 className="text-sm font-semibold text-gray-700 mb-3">
+          Top Influencing Factors (Explainable AI - SHAP)
+        </h4>
+        <div className="space-y-2">
+          {result.top_factors.map((factor, index) => (
+            <div key={index} className="bg-white p-3 rounded border border-gray-200">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  {factor.impact === 'increases' ? (
+                    <TrendingUp className="w-4 h-4 text-red-500" />
+                  ) : (
+                    <TrendingDown className="w-4 h-4 text-green-500" />
+                  )}
+                  <span className="text-sm font-medium text-gray-800">
+                    {getFeatureLabel(factor.feature)}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-xs text-gray-500">Value: </span>
+                  <span className="text-sm font-semibold text-gray-900">
+                    {factor.value.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-gray-600">SHAP Impact</span>
+                  <span className={`font-medium ${factor.impact === 'increases' ? 'text-red-600' : 'text-green-600'}`}>
+                    {factor.shap_value.toFixed(3)}
+                  </span>
+                </div>
+                <div className="mt-1 bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className={`h-full ${factor.impact === 'increases' ? 'bg-red-500' : 'bg-green-500'}`}
+                    style={{ width: `${Math.min(Math.abs(factor.shap_value) * 100, 100)}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Model Used */}
+      <div className="text-center text-sm text-gray-600">
+        <p>Model: <span className="font-semibold text-gray-800">{result.model_used}</span></p>
+      </div>
+    </div>
+  );
+};
+
+export default ResultsDisplay;

@@ -1,0 +1,152 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { Activity, TrendingUp } from 'lucide-react';
+
+interface ModelMetrics {
+  name: string;
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1_score: number;
+}
+
+const ModelComparison: React.FC = () => {
+  const [models, setModels] = useState<ModelMetrics[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchModels();
+  }, []);
+
+  const fetchModels = async () => {
+    try {
+      const response = await axios.get('http://localhost:5000/api/models');
+      setModels(response.data.models);
+      setLoading(false);
+    } catch (err: any) {
+      setError('Failed to load model data. Please ensure the backend server is running.');
+      setLoading(false);
+    }
+  };
+
+  const formatModelName = (name: string) => {
+    return name
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  };
+
+  const chartData = models.map(model => ({
+    name: formatModelName(model.name),
+    Accuracy: (model.accuracy * 100).toFixed(2),
+    Precision: (model.precision * 100).toFixed(2),
+    Recall: (model.recall * 100).toFixed(2),
+    'F1-Score': (model.f1_score * 100).toFixed(2),
+  }));
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-lg shadow-lg p-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-white rounded-lg shadow-lg p-6">
+        <div className="text-red-600 text-center">{error}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="bg-white rounded-lg shadow-lg p-6">
+        <h2 className="text-2xl font-bold text-gray-800 mb-2 flex items-center">
+          <Activity className="w-6 h-6 mr-2 text-blue-600" />
+          Model Performance Comparison
+        </h2>
+        <p className="text-gray-600 text-sm">
+          Comparing Logistic Regression, Random Forest, and XGBoost models
+        </p>
+      </div>
+
+      {/* Performance Chart */}
+      <div className="bg-white rounded-lg shadow-lg p-6">
+        <h3 className="text-lg font-semibold text-gray-800 mb-4">Performance Metrics</h3>
+        <ResponsiveContainer width="100%" height={400}>
+          <BarChart data={chartData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="name" />
+            <YAxis domain={[0, 100]} label={{ value: 'Percentage (%)', angle: -90, position: 'insideLeft' }} />
+            <Tooltip />
+            <Legend />
+            <Bar dataKey="Accuracy" fill="#3b82f6" />
+            <Bar dataKey="Precision" fill="#8b5cf6" />
+            <Bar dataKey="Recall" fill="#10b981" />
+            <Bar dataKey="F1-Score" fill="#f59e0b" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Model Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {models.map((model, index) => (
+          <div key={index} className="bg-white rounded-lg shadow-lg p-6 border-t-4 border-blue-600">
+            <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center">
+              <TrendingUp className="w-5 h-5 mr-2 text-blue-600" />
+              {formatModelName(model.name)}
+            </h3>
+            <div className="space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-600">Accuracy</span>
+                <span className="text-lg font-bold text-gray-900">
+                  {(model.accuracy * 100).toFixed(2)}%
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-600">Precision</span>
+                <span className="text-lg font-bold text-gray-900">
+                  {(model.precision * 100).toFixed(2)}%
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-600">Recall</span>
+                <span className="text-lg font-bold text-gray-900">
+                  {(model.recall * 100).toFixed(2)}%
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-600">F1-Score</span>
+                <span className="text-lg font-bold text-gray-900">
+                  {(model.f1_score * 100).toFixed(2)}%
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Best Model Indicator */}
+      <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg shadow-lg p-6 text-white">
+        <h3 className="text-xl font-bold mb-2">Best Performing Model</h3>
+        <p className="text-lg">
+          {formatModelName(models.reduce((best, current) =>
+            current.accuracy > best.accuracy ? current : best
+          ).name)}
+        </p>
+        <p className="text-sm mt-2 opacity-90">
+          Selected based on highest accuracy score
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default ModelComparison;
